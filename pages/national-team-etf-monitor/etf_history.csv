@@ -569,3 +569,13 @@ date,code,name,share_change_100m,share_balance_100m,prev_date,prev_share_balance
 20261126,510310.SH,易方达沪深300etf,5.0400,313.2424,,,ok,ths-ifind-command:iwencai:fund,2026-11-26T21:30:24+00:00,2675432877.0,692911472.0,3.86114675,19.4602,ok
 20261126,510330.SH,华夏沪深300etf,0.3780,234.7585,,,ok,ths-ifind-command:iwencai:fund,2026-11-26T21:30:24+00:00,507075331.0,122350300.0,4.14445515,1.5666,ok
 20261126,588000.SH,华夏上证科创板50ETF,1.8600,1055.1567,,,ok,ths-ifind-command:iwencai:fund,2026-11-26T21:30:24+00:00,7560344351.0,6070652363.0,1.24539241,2.3164,ok
+20261127,159919.SZ,嘉实沪深300etf,2.3760,215.6962,,,ok,ths-ifind-command:iwencai:fund,2026-11-27T21:30:21+00:00,1820571156.17,427282714.0,4.26081163,10.1237,ok
+20261127,510300.SH,华泰柏瑞沪深300etf,15.3450,576.3739,,,ok,ths-ifind-command:iwencai:fund,2026-11-27T21:30:21+00:00,12369926692.0,3028034519.0,4.08513398,62.6864,ok
+20261127,510310.SH,易方达沪深300etf,2.7450,315.9874,,,ok,ths-ifind-command:iwencai:fund,2026-11-27T21:30:21+00:00,2177106041.0,549242226.0,3.96383588,10.8807,ok
+20261127,510330.SH,华夏沪深300etf,1.9350,236.6935,,,ok,ths-ifind-command:iwencai:fund,2026-11-27T21:30:21+00:00,1316514860.0,309868165.0,4.24862896,8.2211,ok
+20261127,588000.SH,华夏上证科创板50ETF,-24.4500,1030.7067,,,ok,ths-ifind-command:iwencai:fund,2026-11-27T21:30:21+00:00,18631731612.0,13887501353.0,1.34161871,-32.8026,ok
+20261130,159919.SZ,沪深300ETF嘉实,-1.791,213.90516676,20261127,215.69616676,ok,domestic-equity-etf-monitor: SZSE historical ETF size / Sina dated closing snapshot; volume in shares; amount in yuan,2026-12-01T04:29:30.969731+08:00,1711452189.756,395272256.00,4.32980601,-7.754683,ok
+20261130,510300.SH,沪深300ETF华泰柏瑞,-19.737,556.636877,20261127,576.373877,ok,domestic-equity-etf-monitor: SSE ETF historical share archive / Sina dated closing snapshot; volume in shares; amount in yuan,2026-12-01T04:29:30.969731+08:00,13217874188.000,3181654185.00,4.15440316,-81.995455,ok
+20261130,510310.SH,沪深300ETF易方达,-1.359,314.62844,20261127,315.98744,ok,domestic-equity-etf-monitor: SSE ETF historical share archive / Sina dated closing snapshot; volume in shares; amount in yuan,2026-12-01T04:29:30.969731+08:00,2257714359.000,559936950.0,4.03208675,-5.479606,ok
+20261130,510330.SH,沪深300ETF华夏,-1.152,235.541498,20261127,236.693498,ok,domestic-equity-etf-monitor: SSE ETF historical share archive / Sina dated closing snapshot; volume in shares; amount in yuan,2026-12-01T04:29:30.969731+08:00,1171840291.000,271060000,4.32317675,-4.980300,ok
+20261130,588000.SH,华夏上证科创板50ETF,13.08,1043.786682,20261127,1030.706682,ok,domestic-equity-etf-monitor: SSE ETF historical share archive / Sina dated closing snapshot; volume in shares; amount in yuan,2026-12-01T04:29:30.969731+08:00,18805147340.000,12865542600,1.46166764,19.118613,ok
