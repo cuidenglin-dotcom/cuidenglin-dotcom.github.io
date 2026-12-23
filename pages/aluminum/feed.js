@@ -1,9 +1,11 @@
 import {createModel} from './model.js'
 import {validateSupply} from './supply.js'
 
-// Fixed, public, read-only COS path. No signing keys or private endpoints in the browser.
-const mirror='https://rikkuma.kdns.fr'
-const endpoint=(globalThis.location?.origin==='https://www.rikkuma.kdns.fr' ? globalThis.location.origin : mirror)+'/pages/aluminum/feed'
+// Both primary sites read COS directly. The www alias is outside the two
+// allowed origins and uses the existing same-origin read-only path.
+const endpoint=globalThis.location?.origin==='https://www.rikkuma.kdns.fr'
+  ? '/pages/aluminum/feed'
+  : 'https://aluminum-monitor-1400585644.cos.ap-shanghai.myqcloud.com'
 const cacheKey='aluminum.website.v1.'
 export function recall(name) {
   try { return JSON.parse(localStorage.getItem(cacheKey+name)) } catch { return null }
