@@ -89,8 +89,7 @@ footer {padding:18px 6px 36px;line-height:1.9}
 @media(max-width:680px) {
   .details {margin:18px 10px 0}
   .switch.periods {display:grid;grid-template-columns:repeat(5,1fr)}
-  .periods button:nth-last-child(2) {grid-column:span 3}
-  .periods button:last-child {grid-column:span 2}
+  .periods button {padding-inline:1px;font-size:clamp(12px,3.5vw,14px)}
   .dates {justify-content:center;gap:5px}
   .dates select {max-width:44%;padding:7px 2px}
   header {padding:16px 0 12px}

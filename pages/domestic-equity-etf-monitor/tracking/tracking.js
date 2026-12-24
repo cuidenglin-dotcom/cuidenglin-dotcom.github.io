@@ -110,6 +110,11 @@ function series(f, field, {start,end}) {
   for (const point of f.points) values[point[0]] = point[field];
   return values.slice(start,end+1);
 }
+function yearStart(day, years) {
+  const [y,m,d] = day.split('-').map(Number);
+  const limit = new Date(Date.UTC(y-years,m,0)).getUTCDate();
+  return new Date(Date.UTC(y-years,m-1,Math.min(d,limit))).toISOString().slice(0,10);
+}
 function setupRange(id, initial) {
   const container = el(id+'Dates');
   const start = document.createElement('select');
@@ -122,9 +127,11 @@ function setupRange(id, initial) {
     end.add(new Option(day));
   }
   container.append(start,'至',end);
-  const periods = ['5 日','10 日','20 日','30 日','60 日','全部历史','自定义'];
+  const periods = ['5 日','10 日','20 日','30 日','60 日','1 年','3 年','5 年','全部历史','自定义'];
   function setPeriod(label, first, final) {
-    windows[id] = {start:first,end:final,setPeriod};
+    const note = label.endsWith('年') && dates[0]>yearStart(dates[final],parseInt(label,10))
+      ? ' · 历史不足 '+label : '';
+    windows[id] = {start:first,end:final,setPeriod,note};
     start.selectedIndex = first;
     end.selectedIndex = final;
     container.hidden = label!=='自定义';
@@ -133,7 +140,9 @@ function setupRange(id, initial) {
   function update(label) {
     const custom = label==='自定义';
     const n = parseInt(label,10) || dates.length;
-    const first = custom ? start.selectedIndex : Math.max(0,dates.length-n);
+    const cutoff = label.endsWith('年') ? yearStart(last(dates),n) : null;
+    const first = custom ? start.selectedIndex : cutoff
+      ? dates.findIndex(day=>day>=cutoff) : Math.max(0,dates.length-n);
     const final = custom ? end.selectedIndex : dates.length-1;
     setPeriod(label,first,final);
     if (id==='range') {
@@ -162,7 +171,7 @@ function draw(id, labels, datasets, unit, bar=false) {
       interaction:{mode:'index',intersect:false},
       elements:{point:{radius:labels.length<15?2:0,hoverRadius:4},line:{borderWidth:2,tension:0,spanGaps:false}},
       scales:{
-        x:{grid:{display:false},ticks:{maxTicksLimit:innerWidth<650?4:9,maxRotation:0,callback(i){return labels[i].slice(5);}}},
+        x:{grid:{display:false},ticks:{maxTicksLimit:innerWidth<650?4:9,maxRotation:0,callback(i){return labels.length>200?labels[i].slice(0,7):labels[i].slice(5);}}},
         y:{grid:{color:'#e8ecf2'},ticks:{maxTicksLimit:6}}
       },
       plugins:{legend:{display:false},tooltip:{callbacks:{
@@ -174,7 +183,7 @@ function draw(id, labels, datasets, unit, bar=false) {
 function renderHistory() {
   const range = windows.range;
   const labels = dates.slice(range.start,range.end+1);
-  el('period').textContent = labels[0]+' 至 '+last(labels)+' · '+labels.length+' 个交易日';
+  el('period').textContent = labels[0]+' 至 '+last(labels)+' · '+labels.length+' 个交易日'+range.note;
   el('legend').replaceChildren();
   el('stats').replaceChildren();
   const datasets = selected.map((f,i)=>{
@@ -211,7 +220,7 @@ function renderDetails() {
   const balances = series(focus,1,range);
   const count = balances.filter(v=>v!=null).length;
   el('detailPeriod').textContent = labels[0]+' 至 '+last(labels)+' · '+labels.length+' 个交易日'+
-    (count<labels.length?' · 有效份额 '+count+' 日':'');
+    (count<labels.length?' · 有效份额 '+count+' 日':'')+range.note;
   el('barTitle').textContent = (shares?'每日份额变化':'每日估算净增减')+' · '+unit;
   el('focus').textContent = focus.name+' '+focus.code;
   draw('bars',labels,[{label:focus.name,data,
