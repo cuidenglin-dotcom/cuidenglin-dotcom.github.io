@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分类 ETF 份额追踪</title>
+  <link rel="stylesheet" href="tracking.css">
+  <script defer src="../../../assets/vendor/chartjs/4.4.7/chart.umd.min.js"></script>
+  <script defer src="tracking.js"></script>
+</head>
+<body>
+  <nav><div class="wrap"><a href="../../../">← 首页</a><a href="../">境内 ETF 监控</a><a href="../daily/">每日金额</a></div></nav>
+  <main class="wrap">
+    <header>
+      <div><h1>分类 ETF 份额追踪</h1><p id="coverage" role="status">正在读取最新交易日数据…</p></div>
+      <div class="search">
+        <input type="search" id="query" placeholder="搜索 ETF 名称或代码" aria-label="搜索 ETF 名称或代码" autocomplete="off">
+        <div id="matches" hidden></div>
+      </div>
+    </header>
+    <div id="controls" hidden>
+      <div class="filters">
+        <select id="family" aria-label="选择大类"></select>
+        <select id="group" aria-label="选择细分类别"></select>
+        <div id="range" class="switch" aria-label="图表交易日范围"></div>
+      </div>
+      <div id="shortcuts"></div>
+    </div>
+    <section id="view" hidden>
+      <div class="band"><h2 id="name"></h2><span id="sample"></span><button id="expand" aria-expanded="false" aria-controls="ranking">查看全部</button></div>
+      <div id="totals"></div>
+      <div id="ranking" hidden>
+        <div class="actions"><span id="count"></span><button id="reset">恢复规模前五</button></div>
+        <div class="scroll"><table>
+          <thead><tr><th>对比</th><th>规模排名</th><th>名称及代码</th><th>估算规模 · 亿元</th><th>份额 · 亿份</th><th>日增减 · 亿份</th><th>估算净增减 · 亿元</th><th>状态</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+      </div>
+      <div id="cards"></div>
+      <div class="chartbox">
+        <div class="heading"><h3>份额走势对比 <small>亿份</small></h3><small id="period"></small></div>
+        <div id="legend"></div>
+        <div class="plot"><canvas id="history" aria-label="所选 ETF 份额历史对比"></canvas></div>
+        <div id="stats"></div>
+      </div>
+      <div class="pair">
+        <div class="chartbox">
+          <div class="heading"><h3 id="barTitle"></h3><div id="mode" class="switch"></div></div>
+          <div class="plot"><canvas id="bars" aria-label="每日增减"></canvas></div>
+        </div>
+        <div class="chartbox">
+          <div class="heading"><h3>近 10 日份额 <small>亿份</small></h3><small id="focus"></small></div>
+          <div class="plot"><canvas id="recent" aria-label="近十个交易日份额"></canvas></div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>估算规模＝份额余额 × 当日成交均价，按有效估算规模降序排列。成交均价＝当日成交额 ÷ 成交量。估算净增减＝份额变化 × 成交均价，不代表实际申赎或国家队交易。</p>
+      <p>每只基金按最新可用标的指数、简称和代码归入一个类别。分类汇总覆盖各日该类全部有效样本，近 5 日和 20 日按交易日累加。缺失显示为 —，折线留空。红色表示增加，绿色表示减少。</p>
+    </footer>
+  </main>
+</body>
+</html>
