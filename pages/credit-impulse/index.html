@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>信贷脉冲 · 中国信用周期与沪深300</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<nav><a href="../../">←　首页</a><span>宏观数据　 /　 月度观察</span><button id="reload">↻　刷新</button></nav>
+<header><div><h1>中国信贷脉冲</h1><p>信用周期与沪深300价格指数同比收益率</p></div><div id="status" role="status">正在读取数据…</div></header>
+<section id="cards" aria-label="核心指标"></section>
+<section id="panel">
+<div class="tools"><div class="ranges" aria-label="信号月份范围"><button data-n="36">3年</button><button data-n="60">5年</button><button data-n="120">10年</button><button data-n="0" class="active">2014起</button><button data-n="-1">全部</button></div>
+<div class="actions"><label>脉冲领先 <select id="lead" aria-label="脉冲领先月数"></select></label><button id="full">⛶ 全屏</button><button id="save">↓ 高清图</button></div></div>
+<div id="legend"><button id="credit" aria-pressed="true"><i></i>信贷脉冲 · 左轴</button><button id="index" aria-pressed="true"><i></i>沪深300同比 · 右轴</button></div>
+<div id="plot"><canvas id="chart" tabindex="0" aria-label="双轴走势图，可用左右方向键查看月份"></canvas><div id="tip" hidden></div></div>
+<div class="caption" id="caption"></div>
+</section>
+<div id="asof"></div>
+<details><summary>最新一期怎么算？</summary><div id="math"></div></details>
+<details><summary>历史数据　<span>按实际月份</span></summary><div class="scroll"><table><thead><tr><th>月份</th><th>信贷脉冲</th><th>沪深300同比</th></tr></thead><tbody></tbody></table></div></details>
+<details><summary>指标口径与使用说明</summary><article>
+<p>信贷脉冲（口径 B）＝（最近12个月新增社融合计 − 上年同期12个月新增社融合计）÷ 最近已公布的四季度名义 GDP 合计 × 100。数值按百分点表示。脉冲为负说明新增融资同比减少，融资余额仍可能增长。</p>
+<p>按季末次月更新分母。2017—2021 年采用逐月首发社融和修订后 GDP，以还原当时曲线。其他历史月份沿用截至 2026 年 11 月的数据库版本。后续按首次采集值锁定。社融统计在 2018—2019 年扩围并追溯修订，跨口径变化可能放大峰谷。</p>
+<p>沪深300为价格指数 000300.SH，按月末最后交易日收盘价与上年同月比较，不含股息。百分位按 2006 年以来的有效月度信贷脉冲计算，不随图表区间变化。</p>
+<p>领先月数只移动红线。上轴是指数月，下轴是信号月，悬停或触摸可查看两者。月度数据存在发布滞后，曲线接近不代表可以预测未来涨跌。仅供研究参考。</p></article></details>
+<footer>中国人民银行　·　国家统计局　·　中证指数　 /　 数据经 iFinD 获取并独立计算</footer>
+</main></body></html>
