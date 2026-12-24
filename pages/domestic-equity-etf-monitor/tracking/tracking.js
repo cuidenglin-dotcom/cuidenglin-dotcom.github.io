@@ -5,7 +5,8 @@ const accents = ['#b5362b','#305eaa','#963e56','#216b86','#6245ab','#955015','#1
 const groups = new Map();
 const charts = {};
 const hidden = new Set();
-let dates, families, current, selected, focus, range = 0, mode = '份额';
+let dates, families, current, selected, focus, mode = '份额';
+const windows = {};
 const last = items => items[items.length - 1];
 const fmt = (v, n=2) => v == null ? '—' : v.toLocaleString('zh-CN',{minimumFractionDigits:n,maximumFractionDigits:n});
 const signed = (v,n=2) => (v > 0 ? '+' : '') + fmt(v,n);
@@ -104,10 +105,53 @@ function render(rebuild=true) {
   renderHistory();
   renderDetails();
 }
-function series(f, field, n) {
+function series(f, field, {start,end}) {
   const values = Array(dates.length).fill(null);
   for (const point of f.points) values[point[0]] = point[field];
-  return values.slice(-n);
+  return values.slice(start,end+1);
+}
+function setupRange(id, initial) {
+  const container = el(id+'Dates');
+  const start = document.createElement('select');
+  const end = document.createElement('select');
+  const scope = id==='range' ? '全部图表' : '单只 ETF';
+  start.setAttribute('aria-label',scope+'起始交易日');
+  end.setAttribute('aria-label',scope+'结束交易日');
+  for (const day of dates) {
+    start.add(new Option(day));
+    end.add(new Option(day));
+  }
+  container.append(start,'至',end);
+  const periods = ['5 日','10 日','20 日','30 日','60 日','全部历史','自定义'];
+  function setPeriod(label, first, final) {
+    windows[id] = {start:first,end:final,setPeriod};
+    start.selectedIndex = first;
+    end.selectedIndex = final;
+    container.hidden = label!=='自定义';
+    mark(id,label);
+  }
+  function update(label) {
+    const custom = label==='自定义';
+    const n = parseInt(label,10) || dates.length;
+    const first = custom ? start.selectedIndex : Math.max(0,dates.length-n);
+    const final = custom ? end.selectedIndex : dates.length-1;
+    setPeriod(label,first,final);
+    if (id==='range') {
+      windows.detailRange.setPeriod(label,first,final);
+      renderHistory();
+    }
+    renderDetails();
+  }
+  start.onchange = ()=>{
+    if (start.selectedIndex>end.selectedIndex) end.selectedIndex=start.selectedIndex;
+    update('自定义');
+  };
+  end.onchange = ()=>{
+    if (end.selectedIndex<start.selectedIndex) start.selectedIndex=end.selectedIndex;
+    update('自定义');
+  };
+  buttons(id,periods,initial,update);
+  setPeriod(initial,Math.max(0,dates.length-(parseInt(initial,10)||dates.length)),dates.length-1);
 }
 function draw(id, labels, datasets, unit, bar=false) {
   charts[id]?.destroy();
@@ -128,7 +172,8 @@ function draw(id, labels, datasets, unit, bar=false) {
   });
 }
 function renderHistory() {
-  const labels = dates.slice(-range);
+  const range = windows.range;
+  const labels = dates.slice(range.start,range.end+1);
   el('period').textContent = labels[0]+' 至 '+last(labels)+' · '+labels.length+' 个交易日';
   el('legend').replaceChildren();
   el('stats').replaceChildren();
@@ -148,7 +193,7 @@ function renderHistory() {
     if (!hidden.has(f)) {
       const stat = document.createElement('div');
       stat.style.setProperty('--line',colors[i]);
-      stat.innerHTML = '<b>'+f.code+' · 最新 '+fmt(last(data))+'</b>'+
+      stat.innerHTML = '<b>'+f.code+' · 期末 '+fmt(last(data))+'</b>'+
         (values.length?'低 '+fmt(Math.min(...values))+' / 高 '+fmt(Math.max(...values)):'暂无有效份额');
       el('stats').append(stat);
     }
@@ -160,12 +205,18 @@ function renderDetails() {
   const color = colors[selected.indexOf(focus)];
   const shares = mode==='份额';
   const unit = shares?'亿份':'亿元';
+  const range = windows.detailRange;
+  const labels = dates.slice(range.start,range.end+1);
   const data = series(focus,shares?2:3,range);
+  const balances = series(focus,1,range);
+  const count = balances.filter(v=>v!=null).length;
+  el('detailPeriod').textContent = labels[0]+' 至 '+last(labels)+' · '+labels.length+' 个交易日'+
+    (count<labels.length?' · 有效份额 '+count+' 日':'');
   el('barTitle').textContent = (shares?'每日份额变化':'每日估算净增减')+' · '+unit;
   el('focus').textContent = focus.name+' '+focus.code;
-  draw('bars',dates.slice(-range),[{label:focus.name,data,
+  draw('bars',labels,[{label:focus.name,data,
     backgroundColor:data.map(v=>v<0?'#008263':'#d43e32')}],unit,true);
-  draw('recent',dates.slice(-10),[{label:focus.name,data:series(focus,1,10),
+  draw('recent',labels,[{label:focus.name,data:balances,
     borderColor:color,backgroundColor:color+'18',fill:true}],'亿份');
 }
 function init(data) {
@@ -216,12 +267,8 @@ function init(data) {
     render();
     el('cards').scrollIntoView({block:'nearest'});
   };
-  buttons('range',['10 日','20 日','60 日','全部历史'],'全部历史',label=>{
-    range=parseInt(label)||0;
-    mark('range',label);
-    renderHistory();
-    renderDetails();
-  });
+  setupRange('detailRange','10 日');
+  setupRange('range','全部历史');
   buttons('mode',['份额','金额'],mode,label=>{mode=label;mark('mode',mode);renderDetails();});
   const input = el('query');
   const matches = el('matches');

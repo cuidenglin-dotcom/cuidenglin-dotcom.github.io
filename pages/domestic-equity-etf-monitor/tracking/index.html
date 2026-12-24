@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>分类 ETF 份额追踪</title>
-  <link rel="stylesheet" href="tracking.css">
+  <link rel="stylesheet" href="tracking.css?v=2">
   <script defer src="../../../assets/vendor/chartjs/4.4.7/chart.umd.min.js"></script>
-  <script defer src="tracking.js"></script>
+  <script defer src="tracking.js?v=2"></script>
 </head>
 <body>
   <nav><div class="wrap"><a href="../../../">← 首页</a><a href="../">境内 ETF 监控</a><a href="../daily/">每日金额</a></div></nav>
@@ -22,8 +22,9 @@
       <div class="filters">
         <select id="family" aria-label="选择大类"></select>
         <select id="group" aria-label="选择细分类别"></select>
-        <div id="range" class="switch" aria-label="图表交易日范围"></div>
+        <div id="range" class="switch periods" role="group" aria-label="全部图表交易日范围"></div>
       </div>
+      <div class="dates" id="rangeDates" hidden></div>
       <div id="shortcuts"></div>
     </div>
     <section id="view" hidden>
@@ -43,14 +44,19 @@
         <div class="plot"><canvas id="history" aria-label="所选 ETF 份额历史对比"></canvas></div>
         <div id="stats"></div>
       </div>
+      <div class="details">
+        <div><h3 id="focus"></h3><small id="detailPeriod" aria-live="polite"></small></div>
+        <div id="detailRange" class="switch periods" role="group" aria-label="单只 ETF 交易日范围"></div>
+        <div class="dates" id="detailRangeDates" hidden></div>
+      </div>
       <div class="pair">
         <div class="chartbox">
           <div class="heading"><h3 id="barTitle"></h3><div id="mode" class="switch"></div></div>
           <div class="plot"><canvas id="bars" aria-label="每日增减"></canvas></div>
         </div>
         <div class="chartbox">
-          <div class="heading"><h3>近 10 日份额 <small>亿份</small></h3><small id="focus"></small></div>
-          <div class="plot"><canvas id="recent" aria-label="近十个交易日份额"></canvas></div>
+          <div class="heading"><h3>份额走势 <small>亿份</small></h3></div>
+          <div class="plot"><canvas id="recent" aria-label="所选交易日份额走势"></canvas></div>
         </div>
       </div>
     </section>
