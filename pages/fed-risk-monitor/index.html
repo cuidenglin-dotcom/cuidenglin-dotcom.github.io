@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美联储鹰鸽指数与风险资产监测</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><main>
+<nav><div><a href="../../">←　首页</a><span> / </span><a href="../credit-impulse/">中国信贷脉冲</a></div><button id="refresh">↻　刷新数据</button></nav>
+<header><div><div class="kicker"><svg width="34" height="15" viewBox="0 0 34 15"><path d="M0 10h6l4-7 6 10 5-8 3 5h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>宏观数据　 /　月度观察</div><h1>美联储鹰鸽指数与风险资产监测</h1></div><div id="state" role="status">正在校验数据…</div></header>
+<div id="content" hidden>
+<section id="cards"></section>
+<section class="panel" id="trend">
+<div class="toolbar"><h2>政策倾向与资产同比</h2><div class="controls">
+<div id="ranges" class="tabs"><button data-r="60">5年</button><button data-r="120">10年</button><button data-r="240">20年</button><button data-r="2017">2017起</button><button data-r="0" class="on">全部</button></div>
+<label>领先 <select id="lead" aria-label="鹰鸽领先月数"></select></label>
+<button id="fs">⛶ 全屏</button><button id="save">↓ 高清图</button></div></div>
+<div id="legend"></div>
+<div class="plot"><svg id="mainplot" tabindex="0" role="img" aria-label="鹰鸽左轴逆序，资产同比右轴，左右键逐月查看"></svg><div id="tip" hidden></div></div>
+<div id="under"></div><div class="note" id="caption"></div><small id="source">鹰鸽指数来源：<a href="https://ocmacro.com/dashboard/fed?filter=鹰鸽指数" target="_blank" rel="noopener noreferrer">宏观边际 MacroMargin（公众号 / X @宏观边际）</a></small>
+</section>
+<section class="panel">
+<div class="toolbar"><h2>领先性检验 <small>皮尔逊相关系数</small></h2><select id="sample" aria-label="统计样本"><option value="range">跟随主图</option><option value="pre">会议期 · 至2022年11月</option><option value="post">讲话期 · 2022年12月起</option><option value="2022">2022年起</option></select></div>
+<div id="stat"></div><div id="insight" class="note"></div>
+<div class="duo"><div><h3>领先与滞后 <small>月</small></h3><svg id="lag"></svg><small>负值月份表示行情在前，正值月份表示鹰鸽在前。</small></div><div><h3>滚动相关性 <select id="win" aria-label="滚动窗口"><option value="60">60个月</option><option value="36">36个月</option></select></h3><svg id="roll"></svg><small>横轴为行情月份。仅显示连续样本足够的区间。</small></div></div>
+</section>
+<div class="heading"><h2>历史研究</h2><small>固定样本 · 截至 2026 年 11 月</small></div>
+<details open><summary>快速转鹰后的三个月回撤</summary><article>
+<p>鹰鸽指数三个月上升至少 1 点，首次触达且同类信号间隔至少 6 个月。等待一个月后入场，观察三个月。7 次中仅 1 次三项资产都亏损，2024 年 5 月触发后全部上涨。</p>
+<p>沪深300 在 7 次中均出现至少 10% 的日收盘峰谷回撤，所有月份基准为 46.9%。若门槛降至 0.75 点，结果为 12 次中 7 次。样本少，不能当作未来概率。</p>
+<div class="tabs" id="turn"><button class="on">转鹰</button><button>转鸽</button></div><div class="scroll" id="events"></div>
+<small>转鸽采用相反阈值。表内回撤按每日收盘价计算，包含入场日。期末收益与期间最大回撤是不同指标。</small></article></details>
+<details><summary>能预测投资收益吗？　中国信贷脉冲对照</summary><article>2015 年起每月扩展训练，信号延迟一个月，预测未来三个月价格收益，共 140 次。鹰鸽模型相对历史均值的样本外 R² 分别为标普500 −3.0%、EEM −0.3%、沪深300 −40.7%。对沪深300，信贷脉冲 B 为 −8.7%，联合模型为 −47.8%。均未改善基准误差。历史修订可能影响结果，本页不提供买卖信号。</article></details>
+<details><summary>历史月度数据与计算方法</summary><article>价格同比 =（月末价格 ÷ 上年同月价格 − 1）× 100%。标普500、EEM 为美元价格口径，EEM 仅调整拆股，不含分红再投资；沪深300 为人民币价格指数。鹰鸽指数正值偏鹰，空白延用此前有效值。月末按美国东部日期，2022 年 11 月及以前按会议更新，其后由讲话或投票驱动。最新月中值不参与统计。<div class="scroll" id="history"></div></article></details>
+<footer>鹰鸽指数源自 <a href="https://ocmacro.com/dashboard/fed">宏观边际 MacroMargin（公众号 / X @宏观边际）</a>　·　价格同比依据 iFinD　·　衰退区间 <a href="https://fred.stlouisfed.org/series/USREC">FRED / USREC</a>　·　历史日线核验 Yahoo Finance、新浪财经<div id="stamp"></div></footer>
+</div></main></body></html>
