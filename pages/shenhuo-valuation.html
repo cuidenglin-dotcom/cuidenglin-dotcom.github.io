@@ -7,9 +7,9 @@
   <meta name="description" content="神火股份煤电铝一体化估值模型：输入关键经营与财务假设，一键测算归母净利润、EPS、分红情景与铝价敏感性。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script async id="chartLibrary" src="/assets/vendor/chartjs/4.4.7/chart.umd.min.js"></script>
   <script>
-    tailwind.config = {
+    if (window.tailwind) tailwind.config = {
       theme: {
         extend: {
           colors: {
@@ -194,6 +194,7 @@
         </div>
       </div>
 
+      <p id="calcStatus" role="status" class="mb-5 text-sm text-accent"></p>
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="rounded-[1.5rem] border border-white/10 bg-white/[.04] p-5">
           <h3 class="mb-5 flex items-center gap-2 text-xl font-bold"><i class="fa-solid fa-industry text-accent"></i> 电解铝参数</h3>
@@ -341,7 +342,7 @@
     const fmt = (n, digits = 2) => Number.isFinite(n) ? n.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '--';
     const fmt0 = n => Number.isFinite(n) ? n.toLocaleString('zh-CN', { maximumFractionDigits: 0 }) : '--';
     const toYi = wan => wan / 10000;
-    const get = id => parseFloat(document.getElementById(id).value || 0);
+    const get = id => document.getElementById(id).valueAsNumber;
     const set = (id, v) => { document.getElementById(id).value = v; };
 
     function loadDefaults() {
@@ -569,7 +570,24 @@
     }
 
     function calculateAndRender() {
+      clearTimeout(inputTimer);
+      const status = document.getElementById('calcStatus');
       const input = readInputs();
+      for (const id of Object.keys(defaults)) {
+        const field = document.getElementById(id);
+        const positive = ['shares','stockPrice'].includes(id);
+        const percent = ['vatRate','ynIncomeTaxRate','otherIncomeTaxRate','minorityRate','dividendRate'].includes(id);
+        const bad = !Number.isFinite(input[id]) || (positive && input[id]<=0) ||
+          (percent && (input[id]<0 || input[id]>100));
+        field.setAttribute('aria-invalid', String(bad));
+        if (bad) {
+          const name = field.closest('label').querySelector('span').textContent;
+          status.textContent = name + (positive ? '须大于 0' : percent ? '须在 0% 至 100% 之间' : '请输入有效数字') + '，结果未更新。';
+          document.getElementById('heroExplain').textContent = status.textContent;
+          lastResult = null;
+          return null;
+        }
+      }
       const r = calcModel(input);
       lastResult = r;
       const prices = [input.alPriceTax - 1000, input.alPriceTax - 500, input.alPriceTax, input.alPriceTax + 500, input.alPriceTax + 1000];
@@ -595,12 +613,23 @@
       renderAssumptions(r);
       renderCosts(r);
       renderDividend(r);
-      updateCharts(r, sensitivityRows);
+      status.textContent = '归母净利润 ' + fmt(r.parentNetYi) + ' 亿元 · EPS ' + fmt(r.eps,2) + ' 元/股';
+      try {
+        if (!window.Chart) throw new Error('Chart.js unavailable');
+        for (const id of ['grossChart','sensitivityChart']) document.getElementById(id).parentElement.hidden = false;
+        updateCharts(r, sensitivityRows);
+      } catch (error) {
+        status.textContent += ' · 图表暂不可用，估值已计算';
+        console.warn('图表未加载或绘制失败', error);
+        for (const id of ['grossChart','sensitivityChart']) {
+          document.getElementById(id).parentElement.hidden = true;
+        }
+      }
       return { r, sensitivityRows, sensPer500 };
     }
 
     function summaryText() {
-      if (!lastResult) calculateAndRender();
+      if (!calculateAndRender()) return null;
       const input = readInputs();
       const r = lastResult;
       const plus500 = calcModel(input, input.alPriceTax + 500).parentNetYi - r.parentNetYi;
@@ -612,6 +641,7 @@
 
     async function copySummary() {
       const text = summaryText();
+      if (!text) return showToast(document.getElementById('calcStatus').textContent);
       try {
         await navigator.clipboard.writeText(text);
         showToast('结果摘要已复制');
@@ -632,20 +662,32 @@
     function initReveal() {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-      }, { threshold: .12 });
+      }, { threshold: 0 });
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     }
 
+    let inputTimer;
+    function confirmCalculation() {
+      showToast(calculateAndRender() ? '估值结果已更新' : document.getElementById('calcStatus').textContent);
+    }
     document.addEventListener('DOMContentLoaded', () => {
       Object.entries(defaults).forEach(([k, v]) => set(k, v));
-      initReveal();
-      calculateAndRender();
-      document.getElementById('calcBtn').addEventListener('click', () => { calculateAndRender(); showToast('估值结果已更新'); });
+      document.getElementById('calcBtn').addEventListener('click', confirmCalculation);
       document.getElementById('resetBtn').addEventListener('click', loadDefaults);
       document.getElementById('copyBtn').addEventListener('click', copySummary);
       document.getElementById('heroCopyBtn').addEventListener('click', copySummary);
-      document.getElementById('heroCalcBtn').addEventListener('click', () => { document.getElementById('inputs').scrollIntoView({ behavior: 'smooth' }); calculateAndRender(); });
-      document.querySelectorAll('input').forEach(input => input.addEventListener('change', calculateAndRender));
+      document.getElementById('heroCalcBtn').addEventListener('click', () => { document.getElementById('inputs').scrollIntoView({ behavior: 'smooth' }); confirmCalculation(); });
+      document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', () => {
+          clearTimeout(inputTimer);
+          inputTimer = setTimeout(calculateAndRender, 200);
+        });
+        input.addEventListener('change', calculateAndRender);
+      });
+      if ('IntersectionObserver' in window) initReveal();
+      else document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+      document.getElementById('chartLibrary').addEventListener('load', calculateAndRender);
+      calculateAndRender();
     });
   </script>
 </body>
