@@ -1,4 +1,5 @@
 const paths={
+ watch:'M4 4h16v16H4zM4 9h16M8 2v4m8-4v4M7 17l3-4 3 2 4-4',
  daily:'M2 12h5l3-8 4 16 3-8h5',
  reports:'M4 20V9m8 11V4m8 16v-7',
  calc:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM8 7h8M8 12h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2',
@@ -26,15 +27,15 @@ export function header(menu,s) {
  return `<header class="pin">
  <div class="mast"><div class="wrap top">
  <a class="brand" href="../../" title="返回网站首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="var(--gold)" d="M1 33 16 5h8L9 33zM15 33 26 13l12 20h-9l-3-6-3 6z"/></svg><h1>铝业资料集</h1></a>
- <nav class="nav" aria-label="主要栏目">${menu.nav.map((n,i)=>button('p',icon(['daily','reports','calc'][i],19)+n,i,s.p)).join('')}</nav>
+ <nav class="nav" aria-label="主要栏目">${[0,1,3,2].map(i=>button('p',icon(['daily','reports','calc','watch'][i],19)+(i===3?'未来供给跟踪':menu.nav[i]),i,s.p)).join('')}</nav>
  <div class="actions">${share}<span class="vline"></span>${tool(s.light?'moon':'sun',s.light?'切换深色':'切换浅色','theme')}</div>
  </div></div>
  ${s.p===1?`<div class="wrap"><nav aria-label="行业月报分类" class="groups">${menu.groups.map((n,i)=>button('g',n,i,s.g)).join('')}</nav><div class="mode-strip">${modes.length?segments('m',modes,s.m):''}</div></div>`:''}
  </header>`
 }
-export function footer(feed){
- return `<footer class="foot wrap"><div class="footer-mark">${feed.preview?'本地预览':'数据版本'} · ${feed.model.stamp}
- ${feed.preview?'':`<button class="tool" data-action="refresh">${icon('refresh',14)}刷新</button>`}</div>
+export function footer(feed,projectDate){
+ return `<footer class="foot wrap"><div class="footer-mark">${feed.preview?'本地预览':projectDate?'项目资料':'数据版本'} · ${projectDate||feed.model.stamp}
+ ${feed.preview?'':`<button class="tool" data-action="refresh">${icon('refresh',14)}${projectDate?'刷新月度数据':'刷新'}</button>`}</div>
  <div class="flex"><span class="footer-copy">${share}</span><a href="../../">返回网站首页</a></div></footer>`
 }
 function spark(arr,i,change){

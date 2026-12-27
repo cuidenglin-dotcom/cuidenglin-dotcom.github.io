@@ -40,7 +40,7 @@ function model(options) {
     }
   }
   return { ...options, labels, series, bars, lines, left, right, theme, leftUnit,
-    min, max, empty:!any, n:labels.length }
+    min:options.guide==null?min:Math.min(min,options.guide), max:options.guide==null?max:Math.max(max,options.guide), empty:!any, n:labels.length }
 }
 
 function scale(m, target) {
@@ -213,6 +213,7 @@ function drawLine(c, s, m, g, printing) {
     }
   }
   if (last >= 0 && dots.at(-1) !== last) dots.push(last)
+  if(m.showDots && dx>20) for(let j=0;j<m.n-1;j++) if(valid(s.values[j])) point(c,x(j),y(s.values[j],s.right),3.4,s.color,m.theme.bg)
   for (const i of dots) point(c, x(i), y(s.values[i], s.right), printing ? 4.8 : 3.6, s.color, m.theme.bg)
 }
 
@@ -226,9 +227,22 @@ function draw(c, w, h, m, printing = false) {
   }
   const g = layout(c, w, h, m, printing)
   drawAxes(c, m, g)
+  if (m.guide!=null && m.guide>=g.lo && m.guide<=g.hi){c.save();c.setLineDash([5,5]);stroke(c,g.x0,g.y(m.guide),g.x1,g.y(m.guide),m.theme.muted,1.2);c.restore()}
   c.save()
   if (m.bars.length) drawBars(c, m, g)
   for (const s of m.lines) drawLine(c, s, m, g, printing)
+  if(m.marks) m.labels.forEach((d,i)=>{if(m.marks[d])point(c,g.x(i),g.y1-5,4.3,m.light?'#2462ae':'#83bdff',m.theme.bg)})
+  if(m.notches && g.dx>12){
+    c.font=font(g.w<480?11:12,600)
+    for(const [i,text] of m.notches){
+      const v=m.series[0].values[i]
+      if(!valid(v)) continue
+      c.fillStyle=m.series[0].color
+      const y=g.y(v), up=y>g.y0+24
+      c.textAlign='center'
+      c.fillText(text,clamp(g.x(i),g.x0+c.measureText(text).width/2,g.x1-c.measureText(text).width/2),y+(up?-16:16))
+    }
+  }
   c.restore()
   return g
 }
@@ -275,9 +289,13 @@ function createTip(container, m) {
     row.append(dot, label, value); tip.append(row)
     return value
   })
+  const msg=document.createElement('div')
+  msg.style.cssText='max-width:180px;white-space:normal;color:'+t.muted+';margin-top:2px'
+  if(m.marks)tip.append(msg)
   container.append(tip)
   return { tip, show(i, g) {
     heading.textContent = m.labels[i]
+    msg.textContent=m.marks?.[m.labels[i]]||''
     values.forEach((elem, j) => {
       const { values, unit } = m.series[j]
       const v = values[i]
@@ -374,7 +392,7 @@ export function mountChart(container, options) {
   function describe(i) {
     base.setAttribute('aria-valuenow', String(i + 1))
     const rows = m.series.map(s => s.name + ' ' + (valid(s.values[i]) ? number(s.values[i]) + s.unit : '无数据'))
-    base.setAttribute('aria-valuetext', [m.labels[i], ...rows].join('，'))
+    base.setAttribute('aria-valuetext', [m.labels[i], ...rows, m.marks?.[m.labels[i]]].filter(Boolean).join('，'))
   }
   if (!m.empty) describe(m.n - 1)
   function select(i, force = false) {

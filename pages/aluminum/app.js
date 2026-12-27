@@ -1,8 +1,9 @@
+import {watch} from './watch.js?v=20261227'
 import {loadData,recall,save} from './feed.js'
 import {basis} from './basis.js'
 import {mountCalculator} from './calculator.js'
-import {mountChart} from './chart.js'
-import {header,footer,quotes,chartView,history as tableView,rank,monthly,sourceName,chartTitle,esc,tool} from './views.js'
+import {mountChart} from './chart.js?v=20261227'
+import {header,footer,quotes,chartView,history as tableView,rank,monthly,sourceName,chartTitle,esc,tool} from './views.js?v=20261227'
 
 const root=document.getElementById('root')
 const modal=document.getElementById('dialog')
@@ -21,7 +22,7 @@ function toast(msg){
 }
 function dialog(title,html){
  modal.innerHTML=`<div class="row-between"><h2 id="dialog-title">${title}</h2>${tool('close','关闭')}</div>${html}`
- modal.showModal()
+ modal.showModal();modal.scrollTop=0
 }
 function resetDates(){Object.assign(s,{from:'',to:'',limit:30})}
 function readLocation(){
@@ -33,7 +34,8 @@ function readLocation(){
     const val=query.has(k)?Number(query.get(k)):fallback
     s[k]=Number.isInteger(val)&&val>=0&&val<n?val:0
  }
- read('p',3)
+ read('p',4)
+ if(s.p===3){watch.read(query);return}
  read('day',4,pref.day??0)
  read('styleMode',2,pref.styleMode??0)
  if(s.p!==2){
@@ -59,7 +61,8 @@ function readLocation(){
 }
 function linkForState(){
  const q=new URLSearchParams({p:s.p})
- if(s.p!==2){
+ if(s.p===3) watch.write(q)
+ if(s.p!==2 && s.p!==3){
     const keys=['styleMode','hist','range','from','to']
     if(s.p===0)keys.push('day')
     else{
@@ -92,17 +95,22 @@ function draw(opts={}){
  theme()
  const {model,supply,warning}=feed
  const noSupply=s.p===1&&s.g===5&&!supply
- v=s.p===2||noSupply?null:model.view(s,supply)
+ watch.stop()
+ v=s.p===2||s.p===3||noSupply?null:model.view(s,supply)
  let main=''
  if(noSupply)main='<div class="error">全球供给数据暂不可用<button class="primary" data-action="refresh">重新加载</button></div>'
  if(v)main=(s.p===0?quotes(model,s):monthly(s,v,model.menu))+
    `<div class="board ${s.p?'report':''}">${chartView(s,v,model.quotes[s.day])}${tableView(s,v)}</div>`+rank(s,v)
  root.innerHTML=header(model.menu,s)+
-   `<main class="wrap">${warning?`<div role="alert" class="warning">${esc(warning)}<button class="link" data-action="refresh">重试</button></div>`:''}<div class="section">${main}</div></main>`+footer(feed)
+   `<main class="wrap">${warning?`<div role="alert" class="warning">${esc(warning)}<button class="link" data-action="refresh">重试</button></div>`:''}<div class="section">${main}</div></main>`+footer(feed,s.p===3?watch.asOf:null)
  document.title=(s.p===2?'成本测算':v?chartTitle(s,v):'全球供给')+' · 铝业资料集'
  measure()
  observer.observe(qs('.pin'))
  if(qs('.subfilter'))observer.observe(qs('.subfilter'))
+ if(s.p===3){
+   document.title='未来供给跟踪 · 铝业资料集'
+   watch.start(qs('.section'),{light:s.light,modal,dialog,toast,linkForState,month:supply?.month})
+ }
  if(s.p===2)mountCalculator(qs('.section'),model.quotes,calculatorState)
  if(v) {
     chart=mountChart(qs('.canvas-wrap'),{title:chartTitle(s,v),source:sourceName(s),unit:v.unit,
@@ -168,7 +176,7 @@ function custom(){
  }
 }
 async function action(k){
- if(k==='close')return modal.close()
+ if(k==='close')return watch.closePlant()||modal.close()
  if(k==='refresh')return load()
  if(k==='date')return custom()
  if(k==='basis')return dialog('统计说明',basis[+!!s.m]+'<p>数据经同花顺 iFinD 获取，历史值可能修订。缺失及不可比数据用 — 表示。</p>')
@@ -200,7 +208,7 @@ root.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&s.full&&!modal.open)action('full')
 })
-window.addEventListener('popstate',()=>{if(feed){readLocation();draw({top:true})}})
+window.addEventListener('popstate',()=>{if(feed&&!watch.plantHistory()){readLocation();draw({top:true})}})
 async function load(){
  if(busy)return
  busy=true
